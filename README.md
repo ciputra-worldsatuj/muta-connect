@@ -91,3 +91,29 @@ Jika ingin menghubungkan langsung ke Google Sheets:
 2. Salin isi [apps-script/Code.js](apps-script/Code.js) ke proyek Apps Script di Google Spreadsheet Anda.
 3. Terapkan sebagai Web App (*Execute as: Me*, *Who has access: Anyone*).
 4. Masukkan URL Web App ke file `.env` di folder `frontend/` atau GitHub Repository Secret `VITE_GAS_API_URL`.
+
+
+
+
+ 
+
+clasp clone 10jgdJI3lXWxK6uPRuKms_RgMvqduiS3CARrb_p7OrTBoRpA3gQqrNReR
+
+Deployment ID
+AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ
+
+Web app URL
+https://script.google.com/macros/s/AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ/exec
+
+GAS UPDATE
+clasp push --force
+clasp deploy -i AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ -d "Update MUTA Connect"
+
+
+git remote add origin https://github.com/ciputra-worldsatuj/muta-connect.git
+
+GIT UPDATE
+git branch -M main
+git push -u origin main
+git push --force-with-lease origin main
+
