@@ -25,6 +25,63 @@ const CONFIG = {
  * - Polling data Proyektor (refresh 5s)
  * - Polling bilik suara pemilih HP
  */
+
+
+function testUploadSuratKuasaDriveAPI() {
+  const folderId = PropertiesService
+    .getScriptProperties()
+    .getProperty('SURAT_KUASA_FOLDER_ID');
+
+  const metadata = {
+    name: 'TEST_UPLOAD_SURAT_KUASA.txt',
+    mimeType: 'text/plain'
+  };
+
+  if (folderId) {
+    metadata.parents = [folderId];
+  }
+
+  const blob = Utilities.newBlob(
+    'Tes upload Google Drive API berhasil.',
+    'text/plain',
+    'TEST_UPLOAD_SURAT_KUASA.txt'
+  );
+
+  const result = Drive.Files.create(
+    metadata,
+    blob,
+    {
+      fields: 'id,name,webViewLink'
+    }
+  );
+
+  Logger.log(JSON.stringify(result));
+}
+
+function testDriveApiAuthorization() {
+  const result = Drive.Files.list({
+    pageSize: 1,
+    fields: 'files(id,name)'
+  });
+
+  Logger.log(JSON.stringify(result));
+}
+
+
+function authorizeDriveAccess() {
+  const folderId = PropertiesService
+    .getScriptProperties()
+    .getProperty('SURAT_KUASA_FOLDER_ID');
+
+  if (folderId) {
+    const folder = DriveApp.getFolderById(folderId);
+    Logger.log('Drive folder: ' + folder.getName());
+  } else {
+    const folder = DriveApp.getRootFolder();
+    Logger.log('Drive root: ' + folder.getName());
+  }
+}
+
 function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
@@ -837,7 +894,6 @@ function handleSaveProxy(payload) {
     fileBase64
   } = payload;
 
-  // Validasi data wajib
   if (!invitationId || !sessionId) {
     throw new Error('Data undangan atau sidang tidak lengkap.');
   }
@@ -849,32 +905,39 @@ function handleSaveProxy(payload) {
   if (!fileBase64 || !fileName || !fileMimeType) {
     throw new Error('Berkas surat kuasa wajib diunggah.');
   }
+  const invitation = getRows('invitations').find(
+    inv =>
+      inv.id === invitationId &&
+      inv.session_id === sessionId
+  );
 
-  // Validasi tipe file
+  if (!invitation) {
+    throw new Error(
+      'Data undangan tidak ditemukan atau tidak sesuai dengan sidang.'
+    );
+  }
+
   const allowedTypes = [
     'application/pdf',
     'image/jpeg'
   ];
 
-  if (allowedTypes.indexOf(fileMimeType) === -1) {
+  if (!allowedTypes.includes(fileMimeType)) {
     throw new Error('Format dokumen harus PDF atau JPG.');
   }
 
-  // Decode Base64
   const bytes = Utilities.base64Decode(fileBase64);
 
-  // Maksimal 8 MB
+  if (bytes.length === 0) {
+    throw new Error('Dokumen kosong atau tidak valid.');
+  }
+
   const maxSize = 8 * 1024 * 1024;
 
   if (bytes.length > maxSize) {
     throw new Error('Ukuran dokumen maksimal 8 MB.');
   }
 
-  if (bytes.length === 0) {
-    throw new Error('Dokumen kosong atau tidak valid.');
-  }
-
-  // Sanitasi nama file
   const safeName = String(fileName)
     .replace(/[^\w.\- ]/g, '_')
     .substring(0, 120);
@@ -885,21 +948,31 @@ function handleSaveProxy(payload) {
     safeName
   );
 
-  // Folder Drive bisa ditentukan melalui Script Properties.
-  // Jika belum diatur, file masuk ke My Drive (root).
   const folderId = PropertiesService
     .getScriptProperties()
     .getProperty('SURAT_KUASA_FOLDER_ID');
 
-  const folder = folderId
-    ? DriveApp.getFolderById(folderId)
-    : DriveApp.getRootFolder();
+  const metadata = {
+    name: safeName,
+    mimeType: fileMimeType
+  };
 
-  // Upload dokumen ke Google Drive
-  const uploadedFile = folder.createFile(blob);
+  if (folderId) {
+    metadata.parents = [folderId];
+  }
 
-  // Simpan URL Google Drive ke database
-  const fileUrl = uploadedFile.getUrl();
+  // Upload melalui Advanced Google Drive Service
+  const uploadedFile = Drive.Files.create(
+    metadata,
+    blob,
+    {
+      fields: 'id,name,mimeType,webViewLink'
+    }
+  );
+
+  const fileUrl = uploadedFile.webViewLink ||
+    'https://drive.google.com/file/d/' +
+    uploadedFile.id + '/view';
 
   appendRow('proxies', {
     id: 'prx-' + Utilities.getUuid(),
@@ -916,9 +989,12 @@ function handleSaveProxy(payload) {
     success: true,
     message: 'Surat kuasa berhasil diunggah.',
     urlSuratKuasa: fileUrl,
-    fileName: safeName
+    fileName: safeName,
+    fileId: uploadedFile.id
   };
 }
+
+
 
 
 function handleCancelProxy(payload) {
