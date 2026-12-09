@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ApiService } from '../api/client';
+// import { ApiService } from '../api/client';
+import { ApiService, fileToBase64 } from '../api/client';
 import { SkeletonPage, LoadingBanner } from '../components/common/SkeletonPage';
 import QRCode from 'qrcode';
 import {
@@ -83,10 +84,9 @@ export function DaftarSidangSkeleton() {
                     </span>
                     <span className="text-xs font-mono text-content-muted">Kode: {s.kode_publik}</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                    s.status === 'Berjalan' ? 'bg-green-100 text-status-success' :
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${s.status === 'Berjalan' ? 'bg-green-100 text-status-success' :
                     s.status === 'Ditutup' ? 'bg-slate-100 text-content-muted' : 'bg-amber-100 text-status-warning'
-                  }`}>
+                    }`}>
                     {s.status}
                   </span>
                 </div>
@@ -143,8 +143,8 @@ export function FormSidangSkeleton() {
     }
 
     try {
-      const waktuStr = isSampaiSelesai 
-        ? `${waktuDari} WIB – selesai` 
+      const waktuStr = isSampaiSelesai
+        ? `${waktuDari} WIB – selesai`
         : `${waktuDari} WIB – ${waktuSampai} WIB`;
 
       const res = await ApiService.request('saveSession', {
@@ -296,9 +296,8 @@ export function FormSidangSkeleton() {
                     value={isSampaiSelesai ? 'Selesai' : waktuSampai}
                     onChange={(e) => setWaktuSampai(e.target.value)}
                     placeholder="12.00"
-                    className={`w-full px-3 py-1.5 border border-surface-border rounded-lg text-sm font-mono ${
-                      isSampaiSelesai ? 'bg-slate-100 text-content-muted italic' : 'bg-surface-card text-content-main'
-                    }`}
+                    className={`w-full px-3 py-1.5 border border-surface-border rounded-lg text-sm font-mono ${isSampaiSelesai ? 'bg-slate-100 text-content-muted italic' : 'bg-surface-card text-content-main'
+                      }`}
                   />
                   {!isSampaiSelesai && <span className="text-xs font-medium text-content-muted">WIB</span>}
                 </div>
@@ -697,10 +696,9 @@ export function AgendaSoalSkeleton({ params }) {
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            q.status === 'Dibuka' ? 'bg-green-100 text-status-success' :
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${q.status === 'Dibuka' ? 'bg-green-100 text-status-success' :
                             q.status === 'Ditutup' ? 'bg-slate-200 text-content-muted' : 'bg-amber-100 text-status-warning'
-                          }`}>
+                            }`}>
                             {q.status}
                           </span>
 
@@ -931,61 +929,58 @@ export function UndanganQRSkeleton({ params }) {
                 </tr>
               ) : (
                 invitations.map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td>
-                  <td className="px-4 py-3 font-medium text-content-main">{inv.nama_pemilik}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-content-muted">{inv.uid_qr}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      inv.status_qr === 'Terpakai' ? 'bg-amber-100 text-status-warning' : 'bg-green-100 text-status-success'
-                    }`}>
-                      {inv.status_qr}
-                    </span>
-                  </td>
+                  <tr key={inv.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td>
+                    <td className="px-4 py-3 font-medium text-content-main">{inv.nama_pemilik}</td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-content-muted">{inv.uid_qr}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${inv.status_qr === 'Terpakai' ? 'bg-amber-100 text-status-warning' : 'bg-green-100 text-status-success'
+                        }`}>
+                        {inv.status_qr}
+                      </span>
+                    </td>
 
-                  {/* Sesuai Revisi 1: Tombol Aksi "Lihat QR - Draft WA - Draft Email" */}
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleShowQR(inv)}
-                        className="px-2.5 py-1 rounded bg-surface-bg border border-surface-border hover:bg-blue-50 text-[11px] font-semibold text-brand-primary transition-colors"
-                        title="Lihat Pratinjau QR Code"
-                      >
-                        Lihat QR
-                      </button>
+                    {/* Sesuai Revisi 1: Tombol Aksi "Lihat QR - Draft WA - Draft Email" */}
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleShowQR(inv)}
+                          className="px-2.5 py-1 rounded bg-surface-bg border border-surface-border hover:bg-blue-50 text-[11px] font-semibold text-brand-primary transition-colors"
+                          title="Lihat Pratinjau QR Code"
+                        >
+                          Lihat QR
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleCopyDraftWA(inv)}
-                        className={`px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                          copiedId?.id === inv.id && copiedId?.type === 'wa'
+                        <button
+                          type="button"
+                          onClick={() => handleCopyDraftWA(inv)}
+                          className={`px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors flex items-center gap-1 ${copiedId?.id === inv.id && copiedId?.type === 'wa'
                             ? 'bg-green-100 text-status-success border-status-success'
                             : 'bg-surface-bg border-surface-border text-status-success hover:bg-green-50'
-                        }`}
-                        title="Salin Draft Undangan WhatsApp"
-                      >
-                        <MessageSquare className="w-3 h-3" />
-                        <span>{copiedId?.id === inv.id && copiedId?.type === 'wa' ? 'Tersalin!' : 'Draft WA'}</span>
-                      </button>
+                            }`}
+                          title="Salin Draft Undangan WhatsApp"
+                        >
+                          <MessageSquare className="w-3 h-3" />
+                          <span>{copiedId?.id === inv.id && copiedId?.type === 'wa' ? 'Tersalin!' : 'Draft WA'}</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleCopyDraftEmail(inv)}
-                        className={`px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                          copiedId?.id === inv.id && copiedId?.type === 'email'
+                        <button
+                          type="button"
+                          onClick={() => handleCopyDraftEmail(inv)}
+                          className={`px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors flex items-center gap-1 ${copiedId?.id === inv.id && copiedId?.type === 'email'
                             ? 'bg-blue-100 text-brand-primary border-brand-primary'
                             : 'bg-surface-bg border-surface-border text-brand-primary hover:bg-blue-50'
-                        }`}
-                        title="Salin Draft Undangan Email"
-                      >
-                        <Mail className="w-3 h-3" />
-                        <span>{copiedId?.id === inv.id && copiedId?.type === 'email' ? 'Tersalin!' : 'Draft Email'}</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))) }
+                            }`}
+                          title="Salin Draft Undangan Email"
+                        >
+                          <Mail className="w-3 h-3" />
+                          <span>{copiedId?.id === inv.id && copiedId?.type === 'email' ? 'Tersalin!' : 'Draft Email'}</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )))}
             </tbody>
           </table>
         </div>
@@ -1101,6 +1096,7 @@ export function KelolaKuasaSkeleton({ params }) {
   const [selectedInvId, setSelectedInvId] = useState('');
   const [namaKuasa, setNamaKuasa] = useState('');
   const [noHpKuasa, setNoHpKuasa] = useState('');
+  const [fileSuratKuasa, setFileSuratKuasa] = useState(null);
   const [showAddProxy, setShowAddProxy] = useState(false);
 
   useEffect(() => {
@@ -1120,29 +1116,77 @@ export function KelolaKuasaSkeleton({ params }) {
     }
   };
 
+  // const handleSaveProxy = async (e) => {
+  //   e.preventDefault();
+  //   if (!namaKuasa) {
+  //     alert('Nama penerima kuasa wajib diisi.');
+  //     return;
+  //   }
+
+  //   try {
+  //     await ApiService.request('saveProxy', {
+  //       invitationId: selectedInvId,
+  //       sessionId,
+  //       namaKuasa,
+  //       noHpKuasa,
+  //       urlSuratKuasa: 'surat_kuasa_' + Date.now() + '.pdf'
+  //     });
+  //     setShowAddProxy(false);
+  //     setNamaKuasa('');
+  //     setNoHpKuasa('');
+  //     loadData();
+  //   } catch (err) {
+  //     alert('Gagal simpan kuasa: ' + err.message);
+  //   }
+  // };
+
+
   const handleSaveProxy = async (e) => {
     e.preventDefault();
-    if (!namaKuasa) {
+
+    if (!selectedInvId) {
+      alert('Pilih pemilik unit terlebih dahulu.');
+      return;
+    }
+
+    if (!namaKuasa.trim()) {
       alert('Nama penerima kuasa wajib diisi.');
       return;
     }
 
+    if (!fileSuratKuasa) {
+      alert('Berkas surat kuasa wajib diunggah.');
+      return;
+    }
+
     try {
+      const fileBase64 = await fileToBase64(fileSuratKuasa);
+
       await ApiService.request('saveProxy', {
         invitationId: selectedInvId,
         sessionId,
-        namaKuasa,
-        noHpKuasa,
-        urlSuratKuasa: 'surat_kuasa_' + Date.now() + '.pdf'
+        namaKuasa: namaKuasa.trim(),
+        noHpKuasa: noHpKuasa.trim(),
+
+        fileName: fileSuratKuasa.name,
+        fileMimeType: fileSuratKuasa.type,
+        fileBase64
       });
+
+      alert('Surat kuasa berhasil diunggah dan disimpan.');
+
       setShowAddProxy(false);
       setNamaKuasa('');
       setNoHpKuasa('');
-      loadData();
+      setFileSuratKuasa(null);
+
+      await loadData();
+
     } catch (err) {
-      alert('Gagal simpan kuasa: ' + err.message);
+      alert('Gagal menyimpan kuasa: ' + err.message);
     }
   };
+
 
   const proxyList = invitations.filter(inv => inv.proxy && inv.proxy.status === 'Aktif');
 
@@ -1209,13 +1253,72 @@ export function KelolaKuasaSkeleton({ params }) {
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <label className="block text-[11px] font-semibold text-content-main mb-1">Upload Berkas Surat Kuasa (PDF/JPG) *</label>
                 <div className="border border-surface-border rounded-lg p-3 bg-surface-card text-center text-xs text-content-muted">
                   <Upload className="w-4 h-4 mx-auto mb-1 text-brand-accent" />
                   <span>Surat kuasa tervalidasi otomatis dilampirkan</span>
                 </div>
+              </div> digantikan bawahnya*/}
+
+
+              <div>
+                <label className="block text-[11px] font-semibold text-content-main mb-1">
+                  Upload Berkas Surat Kuasa (PDF/JPG) *
+                </label>
+
+                <div className="border border-dashed border-brand-primary rounded-lg p-4 bg-surface-card">
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                    required
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+
+                      if (!file) {
+                        setFileSuratKuasa(null);
+                        return;
+                      }
+
+                      const validType =
+                        file.type === 'application/pdf' ||
+                        file.type === 'image/jpeg';
+
+                      if (!validType) {
+                        alert('Format file harus PDF atau JPG.');
+                        e.target.value = '';
+                        setFileSuratKuasa(null);
+                        return;
+                      }
+
+                      if (file.size > 8 * 1024 * 1024) {
+                        alert('Ukuran file maksimal 8 MB.');
+                        e.target.value = '';
+                        setFileSuratKuasa(null);
+                        return;
+                      }
+
+                      setFileSuratKuasa(file);
+                    }}
+                    className="w-full text-xs"
+                  />
+
+                  {fileSuratKuasa && (
+                    <div className="mt-3 flex items-center gap-2 text-status-success text-xs">
+                      <FileCheck className="w-4 h-4" />
+                      <span className="break-all">
+                        {fileSuratKuasa.name}
+                      </span>
+                    </div>
+                  )}
+
+                  <p className="mt-2 text-[10px] text-content-muted">
+                    Format PDF/JPG, maksimal 8 MB.
+                    Dokumen akan diunggah ke Google Drive.
+                  </p>
+                </div>
               </div>
+
 
               <div className="flex gap-2">
                 <button type="submit" className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-lg hover:bg-brand-primary-hover">
@@ -1261,12 +1364,31 @@ export function KelolaKuasaSkeleton({ params }) {
                     <td className="px-4 py-3 font-medium text-content-main">{inv.nama_pemilik}</td>
                     <td className="px-4 py-3 font-bold text-status-success">{inv.proxy?.namaKuasa}</td>
                     <td className="px-4 py-3 text-content-muted">{inv.proxy?.noHpKuasa || '-'}</td>
-                    <td className="px-4 py-3">
+                    {/* <td className="px-4 py-3">
                       <span className="text-brand-accent font-semibold flex items-center gap-1">
                         <FileCheck className="w-3.5 h-3.5" />
                         Terverifikasi
                       </span>
+                    </td> digantikan bawahnya*/}
+
+                    <td className="px-4 py-3">
+                      {inv.proxy?.urlSuratKuasa ? (
+                        <a
+                          href={inv.proxy.urlSuratKuasa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand-accent font-semibold flex items-center gap-1 hover:underline"
+                        >
+                          <FileCheck className="w-3.5 h-3.5" />
+                          Lihat Dokumen
+                        </a>
+                      ) : (
+                        <span className="text-status-danger">
+                          Belum ada dokumen
+                        </span>
+                      )}
                     </td>
+
                   </tr>
                 ))
               )}

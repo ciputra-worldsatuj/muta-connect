@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { ApiService } from '../api/client';
+// import { ApiService } from '../api/client';
+import { ApiService, fileToBase64 } from '../api/client';
 import { SkeletonPage, LoadingBanner } from '../components/common/SkeletonPage';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
@@ -69,7 +70,7 @@ export function ScanQRSkeleton() {
               handleProcessCheckin(decodedText);
             }
           },
-          () => {} // abaikan frame kosong
+          () => { } // abaikan frame kosong
         );
 
         if (isMounted) {
@@ -94,8 +95,8 @@ export function ScanQRSkeleton() {
       isMounted = false;
       clearTimeout(timer);
       if (html5QrCodeRef.current) {
-        html5QrCodeRef.current.stop().catch(() => {}).finally(() => {
-          try { html5QrCodeRef.current.clear(); } catch (e) {}
+        html5QrCodeRef.current.stop().catch(() => { }).finally(() => {
+          try { html5QrCodeRef.current.clear(); } catch (e) { }
         });
       }
     };
@@ -141,7 +142,7 @@ export function ScanQRSkeleton() {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.15);
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const playErrorTone = () => {
@@ -156,7 +157,7 @@ export function ScanQRSkeleton() {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.3);
-    } catch (e) {}
+    } catch (e) { }
   };
 
   return (
@@ -183,7 +184,7 @@ export function ScanQRSkeleton() {
           {/* Area Kamera HTML5 Standby */}
           <div className="relative aspect-video sm:aspect-square bg-slate-950 rounded-xl overflow-hidden flex flex-col items-center justify-center p-2 border-2 border-surface-border">
             <div id="auto-reader" className="w-full h-full" />
-            
+
             {cameraError && (
               <div className="absolute inset-0 bg-slate-900/90 flex flex-col items-center justify-center p-6 text-center text-white space-y-2">
                 <AlertTriangle className="w-8 h-8 text-status-warning" />
@@ -252,9 +253,8 @@ export function ScanQRSkeleton() {
                 <span>•</span>
                 <span className="font-mono font-bold text-content-muted">NPP: {parseFloat(scanResult.npp).toFixed(4)}%</span>
                 <span>•</span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                  scanResult.labelWaktu === 'Late' ? 'bg-purple-100 text-status-late' : 'bg-blue-100 text-brand-primary'
-                }`}>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${scanResult.labelWaktu === 'Late' ? 'bg-purple-100 text-status-late' : 'bg-blue-100 text-brand-primary'
+                  }`}>
                   {scanResult.labelWaktu}
                 </span>
               </div>
@@ -292,9 +292,8 @@ export function ScanQRSkeleton() {
                       <div className="font-bold text-content-main">{item.nama}</div>
                       <div className="text-[11px] text-content-muted">Unit {item.unit} • {item.time} WIB</div>
                     </div>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      item.labelWaktu === 'Late' ? 'bg-purple-100 text-status-late' : 'bg-blue-100 text-brand-primary'
-                    }`}>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${item.labelWaktu === 'Late' ? 'bg-purple-100 text-status-late' : 'bg-blue-100 text-brand-primary'
+                      }`}>
                       {item.labelWaktu}
                     </span>
                   </div>
@@ -327,6 +326,7 @@ export function CheckInManualSkeleton() {
   const [proxyModalMember, setProxyModalMember] = useState(null);
   const [proxyNamaKuasa, setProxyNamaKuasa] = useState('');
   const [proxyNoHp, setProxyNoHp] = useState('');
+  const [proxyFile, setProxyFile] = useState(null);
   const [proxyLoading, setProxyLoading] = useState(false);
 
   useEffect(() => {
@@ -408,30 +408,72 @@ export function CheckInManualSkeleton() {
     setProxyNoHp(existingProxy?.noHpKuasa || '');
   };
 
+
   const handleSaveProxy = async (e) => {
     e.preventDefault();
+
     if (!proxyNamaKuasa.trim()) {
       alert('Nama penerima kuasa wajib diisi.');
       return;
     }
 
+    if (!proxyFile) {
+      alert('Berkas surat kuasa wajib diunggah.');
+      return;
+    }
+
     setProxyLoading(true);
+
     try {
+      const fileBase64 = await fileToBase64(proxyFile);
+
       await ApiService.request('saveProxy', {
         invitationId: proxyModalMember.invitationId,
         sessionId,
         namaKuasa: proxyNamaKuasa.trim(),
         noHpKuasa: proxyNoHp.trim(),
-        urlSuratKuasa: 'surat_kuasa_' + proxyModalMember.member.no_unit + '.pdf'
+        fileName: proxyFile.name,
+        fileMimeType: proxyFile.type,
+        fileBase64
       });
+
       setProxyModalMember(null);
+      setProxyFile(null);
       loadData();
+
     } catch (err) {
       alert('Gagal menyimpan kuasa: ' + err.message);
     } finally {
       setProxyLoading(false);
     }
   };
+
+  // const handleSaveProxy = async (e) => {
+  //   e.preventDefault();
+  //   if (!proxyNamaKuasa.trim()) {
+  //     alert('Nama penerima kuasa wajib diisi.');
+  //     return;
+  //   }
+
+  //   setProxyLoading(true);
+  //   try {
+  //     await ApiService.request('saveProxy', {
+  //       invitationId: proxyModalMember.invitationId,
+  //       sessionId,
+  //       namaKuasa: proxyNamaKuasa.trim(),
+  //       noHpKuasa: proxyNoHp.trim(),
+  //       fileName: proxyFile?.name,
+  //       fileMimeType: proxyFile?.type,
+  //       fileBase64: proxyFile ? await convertFileToBase64(proxyFile) : null
+  //     });
+  //     setProxyModalMember(null);
+  //     loadData();
+  //   } catch (err) {
+  //     alert('Gagal menyimpan kuasa: ' + err.message);
+  //   } finally {
+  //     setProxyLoading(false);
+  //   }
+  // };
 
   const handleCancelProxy = async (proxyId) => {
     if (!window.confirm('Yakin ingin membatalkan surat kuasa ini?')) return;
@@ -500,78 +542,77 @@ export function CheckInManualSkeleton() {
                 </tr>
               ) : (
                 filteredMembers.map(m => {
-                const inv = invitations.find(i => i.memberId === m.id || i.member_id === m.id);
-                const isCheckedIn = attendances.some(a => a.memberId === m.id && a.status === 'HADIR') || (inv && inv.status_qr === 'Terpakai');
-                const hasProxy = inv?.proxy && inv.proxy.status === 'Aktif';
+                  const inv = invitations.find(i => i.memberId === m.id || i.member_id === m.id);
+                  const isCheckedIn = attendances.some(a => a.memberId === m.id && a.status === 'HADIR') || (inv && inv.status_qr === 'Terpakai');
+                  const hasProxy = inv?.proxy && inv.proxy.status === 'Aktif';
 
-                return (
-                  <tr key={m.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-bold text-brand-primary">{m.no_unit}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-content-main">{m.nama_pemilik}</div>
-                      {m.penanggung_jawab && m.penanggung_jawab !== m.nama_pemilik && (
-                        <div className="text-[11px] text-content-muted">PIC: {m.penanggung_jawab}</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {hasProxy ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary inline-flex items-center gap-1">
-                          <FileCheck className="w-3 h-3" />
-                          <span>Kuasa: {inv.proxy.namaKuasa}</span>
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-content-muted">Hadir Sendiri</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">{parseFloat(m.npp).toFixed(4)}%</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
-                        isCheckedIn 
-                          ? 'bg-green-100 text-status-success border border-green-200' 
-                          : 'bg-slate-100 text-content-muted border border-surface-border'
-                      }`}>
-                        {isCheckedIn && <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse" />}
-                        {isCheckedIn ? 'HADIR' : 'BELUM HADIR'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5 justify-end">
-                        {/* Tombol Aksi Kuasa (Revisi 4) */}
-                        <button
-                          type="button"
-                          onClick={() => handleOpenProxyModal(m)}
-                          className="px-2.5 py-1.5 rounded-lg border border-brand-accent text-brand-accent hover:bg-teal-50 font-semibold text-xs transition-colors flex items-center gap-1"
-                          title="Kelola Surat Kuasa Unit Ini"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Kuasa</span>
-                        </button>
-
-                        {/* Tombol Check-in Manual / Batalkan */}
-                        {!isCheckedIn ? (
-                          <button
-                            type="button"
-                            onClick={() => handleManualCheckin(m.id)}
-                            className="px-3 py-1.5 bg-brand-primary text-white rounded-lg font-semibold text-xs hover:bg-brand-primary-hover shadow-sm transition-all flex items-center gap-1"
-                          >
-                            <UserCheck className="w-3.5 h-3.5" />
-                            <span>Check-in</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setCancelDialog({ memberId: m.id, memberName: m.nama_pemilik })}
-                            className="px-3 py-1.5 border border-status-danger text-status-danger rounded-lg font-semibold text-xs hover:bg-red-50 transition-colors flex items-center gap-1"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            <span>Batalkan</span>
-                          </button>
+                  return (
+                    <tr key={m.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-4 py-3 font-bold text-brand-primary">{m.no_unit}</td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-content-main">{m.nama_pemilik}</div>
+                        {m.penanggung_jawab && m.penanggung_jawab !== m.nama_pemilik && (
+                          <div className="text-[11px] text-content-muted">PIC: {m.penanggung_jawab}</div>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })) }
+                      </td>
+                      <td className="px-4 py-3">
+                        {hasProxy ? (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary inline-flex items-center gap-1">
+                            <FileCheck className="w-3 h-3" />
+                            <span>Kuasa: {inv.proxy.namaKuasa}</span>
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-content-muted">Hadir Sendiri</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums">{parseFloat(m.npp).toFixed(4)}%</td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${isCheckedIn
+                          ? 'bg-green-100 text-status-success border border-green-200'
+                          : 'bg-slate-100 text-content-muted border border-surface-border'
+                          }`}>
+                          {isCheckedIn && <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse" />}
+                          {isCheckedIn ? 'HADIR' : 'BELUM HADIR'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5 justify-end">
+                          {/* Tombol Aksi Kuasa (Revisi 4) */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenProxyModal(m)}
+                            className="px-2.5 py-1.5 rounded-lg border border-brand-accent text-brand-accent hover:bg-teal-50 font-semibold text-xs transition-colors flex items-center gap-1"
+                            title="Kelola Surat Kuasa Unit Ini"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Kuasa</span>
+                          </button>
+
+                          {/* Tombol Check-in Manual / Batalkan */}
+                          {!isCheckedIn ? (
+                            <button
+                              type="button"
+                              onClick={() => handleManualCheckin(m.id)}
+                              className="px-3 py-1.5 bg-brand-primary text-white rounded-lg font-semibold text-xs hover:bg-brand-primary-hover shadow-sm transition-all flex items-center gap-1"
+                            >
+                              <UserCheck className="w-3.5 h-3.5" />
+                              <span>Check-in</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setCancelDialog({ memberId: m.id, memberName: m.nama_pemilik })}
+                              className="px-3 py-1.5 border border-status-danger text-status-danger rounded-lg font-semibold text-xs hover:bg-red-50 transition-colors flex items-center gap-1"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Batalkan</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                }))}
             </tbody>
           </table>
         </div>
@@ -651,7 +692,7 @@ export function CheckInManualSkeleton() {
                   />
                 </div>
 
-                <div>
+                {/* <div>
                   <label className="block text-xs font-semibold text-content-main mb-1">
                     Lampiran Berkas Surat Kuasa Fisik
                   </label>
@@ -659,7 +700,56 @@ export function CheckInManualSkeleton() {
                     <Upload className="w-4 h-4 mx-auto mb-1 text-brand-accent" />
                     <span>Dokumen fisik surat kuasa diverifikasi panitia</span>
                   </div>
+                </div> */}
+
+
+                <div>
+                  <label className="block text-xs font-semibold text-content-main mb-1">
+                    Upload Berkas Surat Kuasa (PDF/JPG) *
+                  </label>
+
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                    required
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+
+                      if (!file) {
+                        setProxyFile(null);
+                        return;
+                      }
+
+                      const valid =
+                        file.type === 'application/pdf' ||
+                        file.type === 'image/jpeg';
+
+                      if (!valid) {
+                        alert('Format file harus PDF atau JPG.');
+                        e.target.value = '';
+                        setProxyFile(null);
+                        return;
+                      }
+
+                      if (file.size > 8 * 1024 * 1024) {
+                        alert('Ukuran file maksimal 8 MB.');
+                        e.target.value = '';
+                        setProxyFile(null);
+                        return;
+                      }
+
+                      setProxyFile(file);
+                    }}
+                    className="w-full text-xs border border-surface-border rounded-lg p-2"
+                  />
+
+                  {proxyFile && (
+                    <p className="mt-2 text-xs text-status-success">
+                      File dipilih: {proxyFile.name}
+                    </p>
+                  )}
                 </div>
+
 
                 <div className="pt-2 flex gap-2">
                   <button

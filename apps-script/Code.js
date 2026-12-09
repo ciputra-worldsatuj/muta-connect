@@ -806,24 +806,120 @@ function handleGetInvitations(sessionId) {
   });
 }
 
+// function handleSaveProxy(payload) {
+//   const { invitationId, sessionId, namaKuasa, noHpKuasa, urlSuratKuasa } = payload;
+//   if (!namaKuasa || !urlSuratKuasa) {
+//     throw new Error('Nama penerima kuasa dan surat kuasa wajib diunggah.');
+//   }
+
+//   appendRow('proxies', {
+//     id: 'prx-' + Utilities.getUuid(),
+//     invitation_id: invitationId,
+//     session_id: sessionId,
+//     nama_kuasa: namaKuasa,
+//     no_hp_kuasa: noHpKuasa || '',
+//     url_surat_kuasa: urlSuratKuasa,
+//     status: 'Aktif',
+//     created_at: new Date().toISOString()
+//   });
+//   return { success: true };
+// digantikan di bawah}
+
+
 function handleSaveProxy(payload) {
-  const { invitationId, sessionId, namaKuasa, noHpKuasa, urlSuratKuasa } = payload;
-  if (!namaKuasa || !urlSuratKuasa) {
-    throw new Error('Nama penerima kuasa dan surat kuasa wajib diunggah.');
+  const {
+    invitationId,
+    sessionId,
+    namaKuasa,
+    noHpKuasa,
+    fileName,
+    fileMimeType,
+    fileBase64
+  } = payload;
+
+  // Validasi data wajib
+  if (!invitationId || !sessionId) {
+    throw new Error('Data undangan atau sidang tidak lengkap.');
   }
+
+  if (!namaKuasa || !String(namaKuasa).trim()) {
+    throw new Error('Nama penerima kuasa wajib diisi.');
+  }
+
+  if (!fileBase64 || !fileName || !fileMimeType) {
+    throw new Error('Berkas surat kuasa wajib diunggah.');
+  }
+
+  // Validasi tipe file
+  const allowedTypes = [
+    'application/pdf',
+    'image/jpeg'
+  ];
+
+  if (allowedTypes.indexOf(fileMimeType) === -1) {
+    throw new Error('Format dokumen harus PDF atau JPG.');
+  }
+
+  // Decode Base64
+  const bytes = Utilities.base64Decode(fileBase64);
+
+  // Maksimal 8 MB
+  const maxSize = 8 * 1024 * 1024;
+
+  if (bytes.length > maxSize) {
+    throw new Error('Ukuran dokumen maksimal 8 MB.');
+  }
+
+  if (bytes.length === 0) {
+    throw new Error('Dokumen kosong atau tidak valid.');
+  }
+
+  // Sanitasi nama file
+  const safeName = String(fileName)
+    .replace(/[^\w.\- ]/g, '_')
+    .substring(0, 120);
+
+  const blob = Utilities.newBlob(
+    bytes,
+    fileMimeType,
+    safeName
+  );
+
+  // Folder Drive bisa ditentukan melalui Script Properties.
+  // Jika belum diatur, file masuk ke My Drive (root).
+  const folderId = PropertiesService
+    .getScriptProperties()
+    .getProperty('SURAT_KUASA_FOLDER_ID');
+
+  const folder = folderId
+    ? DriveApp.getFolderById(folderId)
+    : DriveApp.getRootFolder();
+
+  // Upload dokumen ke Google Drive
+  const uploadedFile = folder.createFile(blob);
+
+  // Simpan URL Google Drive ke database
+  const fileUrl = uploadedFile.getUrl();
 
   appendRow('proxies', {
     id: 'prx-' + Utilities.getUuid(),
     invitation_id: invitationId,
     session_id: sessionId,
-    nama_kuasa: namaKuasa,
+    nama_kuasa: String(namaKuasa).trim(),
     no_hp_kuasa: noHpKuasa || '',
-    url_surat_kuasa: urlSuratKuasa,
+    url_surat_kuasa: fileUrl,
     status: 'Aktif',
     created_at: new Date().toISOString()
   });
-  return { success: true };
+
+  return {
+    success: true,
+    message: 'Surat kuasa berhasil diunggah.',
+    urlSuratKuasa: fileUrl,
+    fileName: safeName
+  };
 }
+
 
 function handleCancelProxy(payload) {
   const { proxyId } = payload;

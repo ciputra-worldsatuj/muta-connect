@@ -8,6 +8,33 @@ import { INITIAL_SEED } from './mockData';
 
 const STORAGE_KEY = 'muta_connect_db_v3';
 
+/**
+ * Mengubah file PDF/JPG menjadi Base64 agar dapat dikirim ke Google Apps Script.
+ */
+export function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const commaIndex = result.indexOf(',');
+
+      if (commaIndex === -1) {
+        reject(new Error('Gagal membaca isi dokumen.'));
+        return;
+      }
+
+      resolve(result.substring(commaIndex + 1));
+    };
+
+    reader.onerror = () => reject(
+      new Error('Gagal membaca file yang dipilih.')
+    );
+
+    reader.readAsDataURL(file);
+  });
+}
+
 function generateUidQr(existingCodes = new Set()) {
   if (existingCodes.size >= 9000) {
     throw new Error('Kuota kode undangan 4 digit untuk sidang ini sudah habis (maksimal 9.000 kode).');
