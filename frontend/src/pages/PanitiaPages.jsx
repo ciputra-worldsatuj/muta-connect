@@ -70,7 +70,7 @@ export function KendaliSidangSkeleton() {
   };
 
   const handleCloseSession = async () => {
-    if (!window.confirm('PERINGATAN: Menutup sidang akan MENGUNCI REKAP secara permanen (BR-11). Lanjutkan?')) return;
+    if (!window.confirm('PERINGATAN: Menutup sidang akan MENGUNCI REKAP secara permanen. Lanjutkan?')) return;
     try {
       await ApiService.request('closeSession', { sessionId, userId: currentUser.name });
       loadStatus();
@@ -95,108 +95,107 @@ export function KendaliSidangSkeleton() {
           <LoadingBanner text="Memuat data status sidang & kuorum..." />
         </div>
       ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Panel Tombol Operasi Sidang */}
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-5">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-border">
-            <span className="text-xs font-bold text-content-main uppercase">
-              Operasi Pelaksanaan Sidang
-            </span>
-            <span className={`px-2.5 py-0.5 rounded text-xs font-bold ${
-              projectorData?.sessionStatus === 'Berjalan' ? 'bg-green-100 text-status-success' :
-              projectorData?.sessionStatus === 'Ditutup' ? 'bg-slate-200 text-content-muted' : 'bg-amber-100 text-status-warning'
-            }`}>
-              Status: {projectorData?.sessionStatus || 'Draft'}
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              disabled={projectorData?.sessionStatus === 'Berjalan' || projectorData?.sessionStatus === 'Ditutup'}
-              onClick={handleStartSession}
-              className="py-3 px-4 rounded-xl bg-status-success text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-green-700 shadow-sm disabled:opacity-40 transition-colors"
-            >
-              <Play className="w-4 h-4" />
-              <span>1. Mulai Sidang (Kunci On-Time, Check-in Selanjutnya Late)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleMarkAbsent}
-              disabled={projectorData?.sessionStatus !== 'Berjalan'}
-              className="py-3 px-4 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-blue-700 shadow-sm disabled:opacity-40 transition-colors"
-            >
-              <Users className="w-4 h-4" />
-              <span>2. Catat Anggota Belum Hadir Sebagai TIDAK HADIR</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={projectorData?.sessionStatus === 'Ditutup'}
-              onClick={handleCloseSession}
-              className="py-3 px-4 rounded-xl bg-status-danger text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-red-700 shadow-sm disabled:opacity-40 transition-colors"
-            >
-              <Square className="w-4 h-4" />
-              <span>3. Tutup Sidang & Kunci Rekapitulasi Suara</span>
-            </button>
-          </div>
-
-          <div className="p-3 bg-surface-bg rounded-lg border border-surface-border text-xs text-content-muted">
-            Check-in sebelum Mulai Sidang berlabel <strong>On time</strong>, sesudahnya <strong>Late</strong>. Setelah Tutup Sidang, rekap terkunci permanen.
-          </div>
-        </div>
-
-        {/* Panel Status Kuorum Real-time */}
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-surface-border">
-            <span className="text-xs font-bold text-content-main uppercase">
-              Kalkulasi Otomatis Kuorum (OBJ-02)
-            </span>
-            <span className="text-[11px] text-content-muted">Refresh 5 Detik</span>
-          </div>
-
-          <div className="text-center py-4 space-y-2">
-            <div className="text-4xl md:text-5xl font-black text-brand-primary tabular-nums">
-              {quorum.toFixed(4)}%
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Panel Tombol Operasi Sidang */}
+          <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-5">
+            <div className="flex justify-between items-center pb-2 border-b border-surface-border">
+              <span className="text-xs font-bold text-content-main uppercase">
+                Operasi Pelaksanaan Sidang
+              </span>
+              <span className={`px-2.5 py-0.5 rounded text-xs font-bold ${projectorData?.sessionStatus === 'Berjalan' ? 'bg-green-100 text-status-success' :
+                  projectorData?.sessionStatus === 'Ditutup' ? 'bg-slate-200 text-content-muted' : 'bg-amber-100 text-status-warning'
+                }`}>
+                Status: {projectorData?.sessionStatus || 'Draft'}
+              </span>
             </div>
-            <div className={`text-xs font-bold ${isReached ? 'text-status-success' : 'text-status-warning'}`}>
-              {isReached ? 'KUORUM TERCAPAI (SIDANG SAH MENGAMBIL KEPUTUSAN)' : `KUORUM BELUM TERCAPAI (Target: > ${threshold.toFixed(1)}%)`}
+
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                disabled={projectorData?.sessionStatus === 'Berjalan' || projectorData?.sessionStatus === 'Ditutup'}
+                onClick={handleStartSession}
+                className="py-3 px-4 rounded-xl bg-status-success text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-green-700 shadow-sm disabled:opacity-40 transition-colors"
+              >
+                <Play className="w-4 h-4" />
+                <span>1. Mulai Sidang (Kunci On-Time, Check-in Selanjutnya Late)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleMarkAbsent}
+                disabled={projectorData?.sessionStatus !== 'Berjalan'}
+                className="py-3 px-4 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-blue-700 shadow-sm disabled:opacity-40 transition-colors"
+              >
+                <Users className="w-4 h-4" />
+                <span>2. Catat Anggota Belum Hadir Sebagai TIDAK HADIR</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={projectorData?.sessionStatus === 'Ditutup'}
+                onClick={handleCloseSession}
+                className="py-3 px-4 rounded-xl bg-status-danger text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-red-700 shadow-sm disabled:opacity-40 transition-colors"
+              >
+                <Square className="w-4 h-4" />
+                <span>3. Tutup Sidang & Kunci Rekapitulasi Suara</span>
+              </button>
+            </div>
+
+            <div className="p-3 bg-surface-bg rounded-lg border border-surface-border text-xs text-content-muted">
+              Check-in sebelum Mulai Sidang berlabel <strong>On time</strong>, sesudahnya <strong>Late</strong>. Setelah Tutup Sidang, rekap terkunci permanen.
             </div>
           </div>
 
-          {/* Progress Kuorum */}
-          <div className="space-y-1">
-            <div className="w-full bg-surface-bg rounded-full h-4 border border-surface-border overflow-hidden relative">
-              <div
-                className={`h-full transition-all duration-500 ${isReached ? 'bg-status-success' : 'bg-status-warning'}`}
-                style={{ width: `${Math.min(quorum, 100)}%` }}
-              />
-              <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-red-500 z-10" title="Batas Kuorum 50%" />
+          {/* Panel Status Kuorum Real-time */}
+          <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4">
+            <div className="flex justify-between items-center pb-2 border-b border-surface-border">
+              <span className="text-xs font-bold text-content-main uppercase">
+                Kalkulasi Otomatis Kuorum (OBJ-02)
+              </span>
+              <span className="text-[11px] text-content-muted">Refresh 5 Detik</span>
             </div>
-            <div className="flex justify-between text-[11px] text-content-muted">
-              <span>0%</span>
-              <span className="font-bold text-red-600">Ambang 50%</span>
-              <span>100%</span>
-            </div>
-          </div>
 
-          <div className="pt-2 border-t border-surface-border grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <div className="text-content-muted">Peserta Hadir:</div>
-              <div className="font-bold text-content-main tabular-nums">
-                {projectorData?.presentMembers || 0} / {projectorData?.totalMembers || 0} Orang
+            <div className="text-center py-4 space-y-2">
+              <div className="text-4xl md:text-5xl font-black text-brand-primary tabular-nums">
+                {quorum.toFixed(4)}%
+              </div>
+              <div className={`text-xs font-bold ${isReached ? 'text-status-success' : 'text-status-warning'}`}>
+                {isReached ? 'KUORUM TERCAPAI (SIDANG SAH MENGAMBIL KEPUTUSAN)' : `KUORUM BELUM TERCAPAI (Target: > ${threshold.toFixed(1)}%)`}
               </div>
             </div>
-            <div>
-              <div className="text-content-muted">NPP Hadir:</div>
-              <div className="font-bold text-brand-primary tabular-nums">
-                {projectorData?.presentNpp ? projectorData.presentNpp.toFixed(4) : '0.0000'} / {projectorData?.totalNpp || 100}
+
+            {/* Progress Kuorum */}
+            <div className="space-y-1">
+              <div className="w-full bg-surface-bg rounded-full h-4 border border-surface-border overflow-hidden relative">
+                <div
+                  className={`h-full transition-all duration-500 ${isReached ? 'bg-status-success' : 'bg-status-warning'}`}
+                  style={{ width: `${Math.min(quorum, 100)}%` }}
+                />
+                <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-red-500 z-10" title="Batas Kuorum 50%" />
+              </div>
+              <div className="flex justify-between text-[11px] text-content-muted">
+                <span>0%</span>
+                <span className="font-bold text-red-600">Ambang 50%</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-surface-border grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div className="text-content-muted">Peserta Hadir:</div>
+                <div className="font-bold text-content-main tabular-nums">
+                  {projectorData?.presentMembers || 0} / {projectorData?.totalMembers || 0} Orang
+                </div>
+              </div>
+              <div>
+                <div className="text-content-muted">NPP Hadir:</div>
+                <div className="font-bold text-brand-primary tabular-nums">
+                  {projectorData?.presentNpp ? projectorData.presentNpp.toFixed(4) : '0.0000'} / {projectorData?.totalNpp || 100}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       )}
     </SkeletonPage>
   );
@@ -331,49 +330,49 @@ export function KendaliVotingSkeleton() {
             </div>
           ) : (
             agendas.map(agenda => (
-            <div key={agenda.id} className="bg-surface-card rounded-xl border border-surface-border p-5 shadow-sm space-y-3">
-              <h3 className="text-sm font-bold text-content-main">
-                Agenda {agenda.urutan}: {agenda.judul}
-              </h3>
+              <div key={agenda.id} className="bg-surface-card rounded-xl border border-surface-border p-5 shadow-sm space-y-3">
+                <h3 className="text-sm font-bold text-content-main">
+                  Agenda {agenda.urutan}: {agenda.judul}
+                </h3>
 
-              <div className="space-y-2">
-                {agenda.questions && agenda.questions.length > 0 ? (
-                  agenda.questions.map(q => (
-                    <div key={q.id} className="p-3 bg-surface-bg rounded-lg border border-surface-border flex items-center justify-between text-xs">
-                      <div>
-                        <div className="font-semibold text-content-main">{q.pertanyaan}</div>
-                        <div className="text-[11px] text-content-muted mt-0.5">
-                          Tipe: {q.tipeSoal} • {q.pilihan?.length} Pilihan • Status: <strong>{q.status}</strong>
+                <div className="space-y-2">
+                  {agenda.questions && agenda.questions.length > 0 ? (
+                    agenda.questions.map(q => (
+                      <div key={q.id} className="p-3 bg-surface-bg rounded-lg border border-surface-border flex items-center justify-between text-xs">
+                        <div>
+                          <div className="font-semibold text-content-main">{q.pertanyaan}</div>
+                          <div className="text-[11px] text-content-muted mt-0.5">
+                            Tipe: {q.tipeSoal} • {q.pilihan?.length} Pilihan • Status: <strong>{q.status}</strong>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {q.status === 'Dibuka' ? (
+                            <button
+                              type="button"
+                              onClick={() => handleCloseQuestion(q.id)}
+                              className="px-3 py-1.5 bg-status-danger text-white font-bold rounded-lg hover:bg-red-700"
+                            >
+                              Tutup Soal
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenQuestion(q.id)}
+                              className="px-3 py-1.5 bg-brand-primary text-white font-bold rounded-lg hover:bg-brand-primary-hover"
+                            >
+                              Buka Soal
+                            </button>
+                          )}
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2">
-                        {q.status === 'Dibuka' ? (
-                          <button
-                            type="button"
-                            onClick={() => handleCloseQuestion(q.id)}
-                            className="px-3 py-1.5 bg-status-danger text-white font-bold rounded-lg hover:bg-red-700"
-                          >
-                            Tutup Soal
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenQuestion(q.id)}
-                            className="px-3 py-1.5 bg-brand-primary text-white font-bold rounded-lg hover:bg-brand-primary-hover"
-                          >
-                            Buka Soal
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-xs text-content-muted italic">Belum ada soal pada agenda ini.</div>
-                )}
+                    ))
+                  ) : (
+                    <div className="text-xs text-content-muted italic">Belum ada soal pada agenda ini.</div>
+                  )}
+                </div>
               </div>
-            </div>
-          )) ) }
+            )))}
         </div>
       </div>
     </SkeletonPage>
@@ -482,33 +481,32 @@ export function DaftarPesertaSkeleton() {
                 </tr>
               ) : (
                 filtered.map(m => {
-                const inv = invitations.find(i => i.memberId === m.id || i.member_id === m.id);
-                const isCheckedIn = inv && inv.status_qr === 'Terpakai';
+                  const inv = invitations.find(i => i.memberId === m.id || i.member_id === m.id);
+                  const isCheckedIn = inv && inv.status_qr === 'Terpakai';
 
-                return (
-                  <tr key={m.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-bold text-brand-primary">{m.no_unit}</td>
-                    <td className="px-4 py-3 font-medium text-content-main">{m.nama_pemilik}</td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">{parseFloat(m.npp).toFixed(4)}%</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        isCheckedIn ? 'bg-green-100 text-status-success' : 'bg-slate-100 text-content-muted'
-                      }`}>
-                        {isCheckedIn ? 'HADIR' : 'BELUM HADIR'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setKickDialog({ memberId: m.id, name: m.nama_pemilik })}
-                        className="px-2.5 py-1 rounded bg-red-50 text-status-danger border border-red-200 text-[11px] font-semibold hover:bg-red-100"
-                      >
-                        Kick Peserta
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })) }
+                  return (
+                    <tr key={m.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-bold text-brand-primary">{m.no_unit}</td>
+                      <td className="px-4 py-3 font-medium text-content-main">{m.nama_pemilik}</td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums">{parseFloat(m.npp).toFixed(4)}%</td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${isCheckedIn ? 'bg-green-100 text-status-success' : 'bg-slate-100 text-content-muted'
+                          }`}>
+                          {isCheckedIn ? 'HADIR' : 'BELUM HADIR'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setKickDialog({ memberId: m.id, name: m.nama_pemilik })}
+                          className="px-2.5 py-1 rounded bg-red-50 text-status-danger border border-red-200 text-[11px] font-semibold hover:bg-red-100"
+                        >
+                          Kick Peserta
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                }))}
             </tbody>
           </table>
         </div>
