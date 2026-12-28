@@ -468,12 +468,12 @@ export function ProyektorVotingSkeleton() {
           {activeQuestion ? activeQuestion.pertanyaan : 'Belum Ada Soal Voting Aktif'}
         </h1>
         <p className="text-xs text-content-dark-muted flex items-center justify-center gap-2">
-          <span>{activeQuestion ? 'Silakan berikan suara Anda melalui HP di tautan publik' : 'Panitia akan membuka soal setelah pembacaan agenda selesai'}</span>
+          {/* <span>{activeQuestion ? 'Silakan berikan suara Anda melalui HP di tautan publik' : 'Panitia akan membuka soal setelah pembacaan agenda selesai'}</span>
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-semibold ${refreshError ? 'bg-red-950 text-red-300' : 'bg-emerald-950 text-emerald-300'}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${refreshError ? 'bg-red-400' : 'bg-emerald-400 animate-pulse'}`} />
             {refreshError ? 'Koneksi terganggu' : 'LIVE · 3 detik'}
             {lastUpdated && !refreshError && <span className="font-normal text-content-dark-muted">· {lastUpdated.toLocaleTimeString('id-ID')}</span>}
-          </span>
+          </span> */}
           {loading && !projectorData && <LoadingBanner text="Memuat data..." dark />}
         </p>
       </div>
