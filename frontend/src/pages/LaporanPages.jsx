@@ -194,7 +194,7 @@ export function BeritaAcaraSkeleton() {
               PERHIMPUNAN PEMILIK DAN PENGHUNI SATUAN RUMAH SUSUN KOMERSIAL CAMPURAN (PPPSRSKC)
             </p>
             <p className="text-xs font-sans font-bold text-content-main">
-              {'SUB BAGIAN OFFICE 1 CIPUTRA WORLD 1'}
+              {'SUB BAGIAN OFFICE 1 CIPUTRA WORLD 1 JAKARTA'}
               {/* {currentTenant?.name || 'PPPSRS CIPUTRA WORLD 1'} */}
             </p>
           </div>

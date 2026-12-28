@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ApiService } from '../api/client';
 import { LoadingBanner } from '../components/common/SkeletonPage';
-import { 
-  Users, 
-  CheckCircle2, 
-  Clock, 
-  AlertTriangle, 
-  TrendingUp, 
+import {
+  Users,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  TrendingUp,
   Calendar,
   Vote,
   QrCode
@@ -75,7 +75,7 @@ export function DashboardPage() {
         <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
           <div className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-semibold text-white">
             <span className={`h-2 w-2 rounded-full ${refreshError ? 'bg-red-400' : lastUpdated ? 'bg-emerald-400 animate-pulse' : 'bg-amber-300 animate-pulse'}`} />
-            {refreshError ? 'Koneksi terganggu' : lastUpdated ? 'Live · pembaruan 5 detik' : 'Menghubungkan...'}
+            {refreshError ? 'Koneksi terganggu' : lastUpdated ? 'Last Updated' : 'Menghubungkan...'}
             {lastUpdated && <span className="text-blue-100 font-normal">({lastUpdated.toLocaleTimeString('id-ID')})</span>}
           </div>
           {loading && <LoadingBanner text="Memuat data..." dark />}
