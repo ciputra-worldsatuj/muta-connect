@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ApiService } from '../api/client';
 import { SkeletonPage, LoadingBanner } from '../components/common/SkeletonPage';
-import { 
-  Search, 
-  Upload, 
-  Plus, 
-  FileSpreadsheet, 
-  CheckCircle2, 
-  AlertTriangle, 
+import {
+  Search,
+  Upload,
+  Plus,
+  FileSpreadsheet,
+  CheckCircle2,
+  AlertTriangle,
   ArrowLeft,
   Download,
   Edit2,
@@ -158,7 +158,7 @@ export function DaftarAnggotaSkeleton() {
     }
   };
 
-  const filtered = members.filter(m => 
+  const filtered = members.filter(m =>
     (m.no_unit || '').toLowerCase().includes(search.toLowerCase()) ||
     (m.nama_pemilik || '').toLowerCase().includes(search.toLowerCase()) ||
     (m.penanggung_jawab || '').toLowerCase().includes(search.toLowerCase())
@@ -240,11 +240,19 @@ export function DaftarAnggotaSkeleton() {
                 </tr>
               ) : (
                 filtered.map((m) => {
-                  const allUnits = String(m.no_unit || '').split(/[,;]/).map(u => u.trim()).filter(Boolean);
+
+                  const allUnits = String(m.no_unit || '')
+                    .split(/[,;\n]+/)
+                    .map(u => u.trim())
+                    .filter(Boolean);
+
                   const isExpanded = Boolean(expandedUnits[m.id]);
-                  const totalUnitCount = m.total_unit || allUnits.length || 1;
-                  const hasMore = allUnits.length > 2;
-                  const displayedUnits = (hasMore && !isExpanded) ? allUnits.slice(0, 2) : allUnits;
+                  const totalUnitCount = allUnits.length;
+                  const hasMore = totalUnitCount > 2;
+                  const displayedUnits = isExpanded
+                    ? allUnits
+                    : allUnits.slice(0, 2);
+
 
                   return (
                     <tr key={m.id} className="hover:bg-slate-50 transition-colors">

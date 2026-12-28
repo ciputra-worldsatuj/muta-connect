@@ -753,9 +753,64 @@ export function UndanganQRSkeleton({ params }) {
   const [generating, setGenerating] = useState(false);
   const [copiedId, setCopiedId] = useState(null); // { id, type: 'wa'|'email' }
 
+  const [expandedUnitRows, setExpandedUnitRows] = useState({});
+
+
   useEffect(() => {
     loadInvitations();
   }, [sessionId]);
+
+  const renderUnitList = (rowId, unitValue) => {
+    const allUnits = String(unitValue || '')
+      .split(/[,;\n]+/)
+      .map(u => u.trim())
+      .filter(Boolean);
+
+    if (allUnits.length === 0) return '-';
+
+    const isExpanded = Boolean(expandedUnitRows[rowId]);
+    const totalUnitCount = allUnits.length;
+    const hasMore = totalUnitCount > 2;
+
+    const displayedUnits = isExpanded
+      ? allUnits
+      : allUnits.slice(0, 2);
+
+    return (
+      <div className="font-bold text-brand-primary">
+        <div className="leading-snug">
+          {displayedUnits.join(', ')}
+          {hasMore && !isExpanded && (
+            <span className="text-content-muted">, ...</span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 mt-1">
+          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary">
+            {totalUnitCount} Unit
+          </span>
+
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() =>
+                setExpandedUnitRows(prev => ({
+                  ...prev,
+                  [rowId]: !prev[rowId]
+                }))
+              }
+              className="text-[10px] font-bold text-brand-accent hover:underline inline-flex items-center gap-0.5 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200"
+            >
+              {isExpanded
+                ? 'Tutup'
+                : `+${totalUnitCount - 2} more`}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
 
   const loadInvitations = async () => {
     setLoading(true);
@@ -930,7 +985,12 @@ export function UndanganQRSkeleton({ params }) {
               ) : (
                 invitations.map((inv) => (
                   <tr key={inv.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td>
+                    {/* <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td> */}
+
+                    <td className="px-4 py-3 align-top">
+                      {renderUnitList(inv.id, inv.no_unit)}
+                    </td>
+
                     <td className="px-4 py-3 font-medium text-content-main">{inv.nama_pemilik}</td>
                     <td className="px-4 py-3 font-mono text-[11px] text-content-muted">{inv.uid_qr}</td>
                     <td className="px-4 py-3">
