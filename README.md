@@ -124,6 +124,12 @@ clasp deploy -i AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn
 git remote add origin https://github.com/ciputra-worldsatuj/muta-connect.git
 
 GIT UPDATE
+auto
+1.
+git config --global alias.gp '!git add -A && git commit -m "Update project" && git push'
+2. git gp
+
+manual
 git add -A
 git commit -m "Update Dashbaord dan Projector"
 git push -u origin main

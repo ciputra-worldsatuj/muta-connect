@@ -191,10 +191,11 @@ export function BeritaAcaraSkeleton() {
               BERITA ACARA KEPUTUSAN {(currentSession?.judul || currentSession?.title || 'MUSYAWARAH UMUM ANGGOTA (MUA)').toUpperCase()}
             </h1>
             <p className="text-xs font-sans text-content-muted mt-1">
-              PERHIMPUNAN PEMILIK DAN PENGHUNI SATUAN RUMAH SUSUN (PPPSRS)
+              PERHIMPUNAN PEMILIK DAN PENGHUNI SATUAN RUMAH SUSUN KOMERSIAL CAMPURAN (PPPSRSKC)
             </p>
             <p className="text-xs font-sans font-bold text-content-main">
-              {currentTenant?.name || 'PPPSRS CIPUTRA WORLD 1'}
+              {'SUB BAGIAN OFFICE 1 CIPUTRA WORLD 1'}
+              {/* {currentTenant?.name || 'PPPSRS CIPUTRA WORLD 1'} */}
             </p>
           </div>
 
