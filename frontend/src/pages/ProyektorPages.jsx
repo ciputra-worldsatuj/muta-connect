@@ -263,7 +263,7 @@ export function ProyektorKehadiranSkeleton() {
                   }`}
                 title="Putar halaman otomatis setiap 10 detik"
               >
-                {autoRotate ? 'Auto: ON (10s)' : 'Auto: OFF'}
+                {autoRotate ? 'Auto: ON (5s)' : 'Auto: OFF'}
               </button>
             )}
 
@@ -292,56 +292,56 @@ export function ProyektorKehadiranSkeleton() {
             Belum ada anggota terdaftar pada Google Sheets.
           </div>
         ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
-          {currentCards.map((card) => (
-            <div
-              key={card.id}
-              className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between space-y-1.5 ${card.statusAbsensi === 'On-Time'
-                ? 'bg-emerald-950/30 border-emerald-500/50 shadow-sm'
-                : card.statusAbsensi === 'Late'
-                  ? 'bg-amber-950/30 border-amber-500/50 shadow-sm'
-                  : 'bg-surface-dark-bg/60 border-surface-dark-border/60 opacity-80'
-                }`}
-            >
-              {/* Baris 1: Kode Unit & Status Absensi */}
-              <div className="flex items-start justify-between gap-1">
-                <span className="font-mono font-bold text-[11px] text-brand-dark-accent truncate" title={card.kodeUnit}>
-                  {card.kodeUnit}
-                </span>
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${card.statusAbsensi === 'On-Time'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                    : card.statusAbsensi === 'Late'
-                      ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                      : 'bg-slate-700/40 text-slate-400 border border-slate-600/40'
-                    }`}
-                >
-                  {card.statusAbsensi}
-                </span>
-              </div>
-
-              {/* Baris 2: Nama Anggota (Utama) & Penanggung Jawab */}
-              <div>
-                <div className="font-bold text-[11px] text-content-dark-main truncate" title={card.namaAnggota}>
-                  {card.namaAnggota}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+            {currentCards.map((card) => (
+              <div
+                key={card.id}
+                className={`p-2.5 rounded-xl border transition-all flex flex-col justify-between space-y-1.5 ${card.statusAbsensi === 'On-Time'
+                  ? 'bg-emerald-950/30 border-emerald-500/50 shadow-sm'
+                  : card.statusAbsensi === 'Late'
+                    ? 'bg-amber-950/30 border-amber-500/50 shadow-sm'
+                    : 'bg-surface-dark-bg/60 border-surface-dark-border/60 opacity-80'
+                  }`}
+              >
+                {/* Baris 1: Kode Unit & Status Absensi */}
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-mono font-bold text-[11px] text-brand-dark-accent truncate" title={card.kodeUnit}>
+                    {card.kodeUnit}
+                  </span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${card.statusAbsensi === 'On-Time'
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                      : card.statusAbsensi === 'Late'
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        : 'bg-slate-700/40 text-slate-400 border border-slate-600/40'
+                      }`}
+                  >
+                    {card.statusAbsensi}
+                  </span>
                 </div>
-                <div className="text-[10px] font-medium text-blue-300 truncate" title={card.penanggungJawab}>
-                  {card.penanggungJawab}
+
+                {/* Baris 2: Nama Anggota (Utama) & Penanggung Jawab */}
+                <div>
+                  <div className="font-bold text-[11px] text-content-dark-main truncate" title={card.namaAnggota}>
+                    {card.namaAnggota}
+                  </div>
+                  <div className="text-[10px] font-medium text-blue-300 truncate" title={card.penanggungJawab}>
+                    {card.penanggungJawab}
+                  </div>
+                </div>
+
+                {/* Baris 3: Bobot NPP & Total Unit */}
+                <div className="flex items-center justify-between text-[10px] pt-1 border-t border-surface-dark-border/40">
+                  <span className="font-mono font-bold text-brand-dark-primary tabular-nums">
+                    NPP: {card.bobotNpp ? card.bobotNpp.toFixed(4) : '0.0000'}%
+                  </span>
+                  <span className="font-semibold text-content-dark-muted">
+                    {card.totalUnit} Unit
+                  </span>
                 </div>
               </div>
-
-              {/* Baris 3: Bobot NPP & Total Unit */}
-              <div className="flex items-center justify-between text-[10px] pt-1 border-t border-surface-dark-border/40">
-                <span className="font-mono font-bold text-brand-dark-primary tabular-nums">
-                  NPP: {card.bobotNpp ? card.bobotNpp.toFixed(4) : '0.0000'}%
-                </span>
-                <span className="font-semibold text-content-dark-muted">
-                  {card.totalUnit} Unit
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
         )}
 
         {/* Footer Info Halaman */}
@@ -389,7 +389,7 @@ export function ProyektorVotingSkeleton() {
         dark: '#020617',
         light: '#FFFFFF'
       }
-    }).then(url => setQrDataUrl(url)).catch(() => {});
+    }).then(url => setQrDataUrl(url)).catch(() => { });
   }, [votingUrl]);
 
   useEffect(() => {
