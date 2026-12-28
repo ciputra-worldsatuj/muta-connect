@@ -125,7 +125,7 @@ git remote add origin https://github.com/ciputra-worldsatuj/muta-connect.git
 
 GIT UPDATE
 git add -A
-git commit -m "Update PDF"
+git commit -m "Update Dashbaord dan Projector"
 git push origin main
 
 git branch -M main
