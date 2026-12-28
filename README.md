@@ -131,7 +131,7 @@ git config --global alias.gp '!git add -A && git commit -m "Update project" && g
 
 manual
 git add -A
-git commit -m "Update"
+git commit -m "button more table"
 git push -u origin main
 
 git branch -M main

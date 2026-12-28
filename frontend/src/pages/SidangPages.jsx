@@ -1158,6 +1158,71 @@ export function KelolaKuasaSkeleton({ params }) {
   const [noHpKuasa, setNoHpKuasa] = useState('');
   const [fileSuratKuasa, setFileSuratKuasa] = useState(null);
   const [showAddProxy, setShowAddProxy] = useState(false);
+  const [expandedProxyUnits, setExpandedProxyUnits] = useState({});
+  const [isSavingProxy, setIsSavingProxy] = useState(false);
+
+  const getUnitList = (unitValue) => {
+    return String(unitValue || '')
+      .split(/[,;\n]+/)
+      .map(unit => unit.trim())
+      .filter(Boolean);
+  };
+
+  const renderProxyUnits = (rowId, unitValue) => {
+    const allUnits = getUnitList(unitValue);
+
+    if (!allUnits.length) return '-';
+
+    const isExpanded = Boolean(expandedProxyUnits[rowId]);
+    const totalUnits = allUnits.length;
+    const hasMore = totalUnits > 2;
+
+    const displayedUnits = isExpanded
+      ? allUnits
+      : allUnits.slice(0, 2);
+
+    return (
+      <div className="min-w-[180px] max-w-[320px]">
+        <div className="font-bold text-brand-primary leading-snug break-words">
+          {displayedUnits.join(', ')}
+          {hasMore && !isExpanded && ', ...'}
+        </div>
+
+        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary">
+            {totalUnits} Unit
+          </span>
+
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() =>
+                setExpandedProxyUnits(prev => ({
+                  ...prev,
+                  [rowId]: !prev[rowId]
+                }))
+              }
+              className="text-[10px] font-bold text-brand-accent hover:underline px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200"
+            >
+              {isExpanded
+                ? 'Tutup'
+                : `+${totalUnits - 2} more`}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const getCompactUnitLabel = (unitValue) => {
+    const units = getUnitList(unitValue);
+
+    if (units.length <= 2) {
+      return units.join(', ');
+    }
+
+    return `${units.slice(0, 2).join(', ')}, +${units.length - 2} more (${units.length} Unit)`;
+  };
 
   useEffect(() => {
     loadData();
@@ -1204,6 +1269,8 @@ export function KelolaKuasaSkeleton({ params }) {
   const handleSaveProxy = async (e) => {
     e.preventDefault();
 
+    if (isSavingProxy) return;
+
     if (!selectedInvId) {
       alert('Pilih pemilik unit terlebih dahulu.');
       return;
@@ -1218,6 +1285,7 @@ export function KelolaKuasaSkeleton({ params }) {
       alert('Berkas surat kuasa wajib diunggah.');
       return;
     }
+    setIsSavingProxy(true);
 
     try {
       const fileBase64 = await fileToBase64(fileSuratKuasa);
@@ -1242,8 +1310,13 @@ export function KelolaKuasaSkeleton({ params }) {
 
       await loadData();
 
+      // } catch (err) {
+      //   alert('Gagal menyimpan kuasa: ' + err.message);
+      // }
     } catch (err) {
       alert('Gagal menyimpan kuasa: ' + err.message);
+    } finally {
+      setIsSavingProxy(false);
     }
   };
 
@@ -1280,13 +1353,27 @@ export function KelolaKuasaSkeleton({ params }) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-content-main mb-1">Pilih Pemilik Unit</label>
-                  <select
+                  {/* <select
                     value={selectedInvId}
                     onChange={(e) => setSelectedInvId(e.target.value)}
                     className="w-full px-3 py-2 bg-surface-card border border-surface-border rounded-lg text-xs"
                   >
                     {invitations.map(inv => (
                       <option key={inv.id} value={inv.id}>{inv.no_unit} - {inv.nama_pemilik}</option>
+                    ))}
+                  </select> */}
+                  <select
+                    value={selectedInvId}
+                    onChange={(e) => setSelectedInvId(e.target.value)}
+                    className="w-full min-w-0 max-w-full px-3 py-2 bg-surface-card border border-surface-border rounded-lg text-xs"
+                    style={{ textOverflow: 'ellipsis' }}
+                  >
+                    <option value="">-- Pilih Pemilik Unit --</option>
+
+                    {invitations.map(inv => (
+                      <option key={inv.id} value={inv.id}>
+                        {getCompactUnitLabel(inv.no_unit)} - {inv.nama_pemilik}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -1381,10 +1468,32 @@ export function KelolaKuasaSkeleton({ params }) {
 
 
               <div className="flex gap-2">
-                <button type="submit" className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-lg hover:bg-brand-primary-hover">
+                {/* <button type="submit" className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-lg hover:bg-brand-primary-hover">
                   Simpan Kuasa
+                </button> */}
+                <button
+                  type="submit"
+                  disabled={isSavingProxy}
+                  className="px-4 py-2 bg-brand-primary text-white text-xs font-semibold rounded-lg hover:bg-brand-primary-hover disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 min-w-[130px]"
+                >
+                  {isSavingProxy ? (
+                    <>
+                      <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Menyimpan...
+                    </>
+                  ) : (
+                    'Simpan Kuasa'
+                  )}
                 </button>
-                <button type="button" onClick={() => setShowAddProxy(false)} className="px-4 py-2 border border-surface-border rounded-lg text-xs font-semibold text-content-muted">
+                {/* <button type="button" onClick={() => setShowAddProxy(false)} className="px-4 py-2 border border-surface-border rounded-lg text-xs font-semibold text-content-muted">
+                  Batal
+                </button> */}
+                <button
+                  type="button"
+                  disabled={isSavingProxy}
+                  onClick={() => setShowAddProxy(false)}
+                  className="px-4 py-2 border border-surface-border rounded-lg text-xs font-semibold text-content-muted disabled:opacity-50"
+                >
                   Batal
                 </button>
               </div>
@@ -1420,7 +1529,10 @@ export function KelolaKuasaSkeleton({ params }) {
               ) : (
                 proxyList.map((inv) => (
                   <tr key={inv.id}>
-                    <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td>
+                    {/* <td className="px-4 py-3 font-bold text-brand-primary">{inv.no_unit}</td> */}
+                    <td className="px-4 py-3 align-top">
+                      {renderProxyUnits(inv.id, inv.no_unit)}
+                    </td>
                     <td className="px-4 py-3 font-medium text-content-main">{inv.nama_pemilik}</td>
                     <td className="px-4 py-3 font-bold text-status-success">{inv.proxy?.namaKuasa}</td>
                     <td className="px-4 py-3 text-content-muted">{inv.proxy?.noHpKuasa || '-'}</td>
