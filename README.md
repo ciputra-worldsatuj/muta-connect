@@ -94,3 +94,41 @@ Jika ingin menghubungkan langsung ke Google Sheets:
 
 
 
+////////////////
+
+ ////////////////////////
+
+
+
+clasp clone 10jgdJI3lXWxK6uPRuKms_RgMvqduiS3CARrb_p7OrTBoRpA3gQqrNReR
+
+Deployment ID
+AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ
+
+Web app URL
+https://script.google.com/macros/s/AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ/exec
+
+
+https://ciputra-worldsatuj.github.io/muta-connect/VITE_GAS_API_URL=https://script.google.com/macros/s/AKfycbwDYLU2pnfzim-8VxNRbxMOKJygVLBCfrYzXfE-DOOYH3o54L-s8IE2P8TQmqXM1-5u/exec
+
+
+folder kuasa
+1Ejqb7CA2xLIuwCwPUJwItG50RXlfIszz
+
+GAS UPDATE
+clasp status
+clasp push --force
+clasp deploy -i AKfycbyHdYre0NdZrAV0Luq6qtY9l0t0Hq6Y-i18S63QnmLJJavPnbNI9yqnoKsn0iVSB2q4LQ -d "Update PDF"
+
+
+git remote add origin https://github.com/ciputra-worldsatuj/muta-connect.git
+
+GIT UPDATE
+git add -A
+git commit -m "Update PDF"
+git push origin main
+
+git branch -M main
+git push -u origin main
+git push --force-with-lease origin main
+

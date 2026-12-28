@@ -17,6 +17,8 @@ export function DashboardPage() {
   const { currentUser, currentTenant, currentSession } = useApp();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [refreshError, setRefreshError] = useState(false);
 
   const sessionId = currentSession?.id || 's-2026-muta';
   const tenantId = currentTenant?.id || 't-cw1';
@@ -26,16 +28,21 @@ export function DashboardPage() {
     const loadStats = async () => {
       try {
         const res = await ApiService.get('getProjectorData', { sessionId, tenantId });
-        if (active) setStats(res);
+        if (active) {
+          setStats(res);
+          setLastUpdated(new Date());
+          setRefreshError(false);
+        }
       } catch (e) {
         console.error(e);
+        if (active) setRefreshError(true);
       } finally {
         if (active) setLoading(false);
       }
     };
     setLoading(true);
     loadStats();
-    const interval = setInterval(loadStats, 10000);
+    const interval = setInterval(loadStats, 5000);
     return () => {
       active = false;
       clearInterval(interval);
@@ -65,7 +72,12 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
+          <div className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-semibold text-white">
+            <span className={`h-2 w-2 rounded-full ${refreshError ? 'bg-red-400' : lastUpdated ? 'bg-emerald-400 animate-pulse' : 'bg-amber-300 animate-pulse'}`} />
+            {refreshError ? 'Koneksi terganggu' : lastUpdated ? 'Live · pembaruan 5 detik' : 'Menghubungkan...'}
+            {lastUpdated && <span className="text-blue-100 font-normal">({lastUpdated.toLocaleTimeString('id-ID')})</span>}
+          </div>
           {loading && <LoadingBanner text="Memuat data..." dark />}
           <a
             href="#/proyektor/kehadiran"
@@ -123,6 +135,58 @@ export function DashboardPage() {
           <div className="text-2xl font-bold text-content-main tabular-nums">0</div>
           <div className="text-[11px] text-status-success font-medium mt-1">Tidak ada anomali</div>
         </div>
+      </div>
+
+      {/* Live Voting Monitor */}
+      <div className="bg-surface-card p-5 md:p-6 rounded-xl border border-surface-border shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 className="text-sm font-bold text-content-main uppercase tracking-wider">Monitoring Voting</h2>
+            <p className="text-xs text-content-muted mt-1">Jumlah pemilih dan rekap bobot NPP diperbarui otomatis.</p>
+          </div>
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${stats?.activeQuestion ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+            {stats?.activeQuestion ? 'Voting berlangsung' : 'Tidak ada voting aktif'}
+          </span>
+        </div>
+
+        {stats?.activeQuestion ? (
+          <>
+            <div className="rounded-lg bg-surface-bg border border-surface-border p-4 mb-4">
+              <div className="text-[11px] uppercase tracking-wide text-content-muted font-semibold mb-1">Pertanyaan aktif</div>
+              <div className="font-bold text-content-main">{stats.activeQuestion.pertanyaan}</div>
+              <div className="text-xs text-content-muted mt-2">
+                {stats?.activeVoteResults?.totalVoters || 0} dari {stats?.presentMembers || 0} peserta hadir sudah memilih
+              </div>
+            </div>
+            {Array.isArray(stats.activeQuestion.pilihan) && stats.activeQuestion.pilihan.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {stats.activeQuestion.pilihan.map((option) => {
+                  const npp = Number(stats?.activeVoteResults?.tally?.[option] || 0);
+                  const totalNpp = Number(stats?.presentNpp || 0);
+                  const percent = totalNpp > 0 ? Math.min(100, (npp / totalNpp) * 100) : 0;
+                  return (
+                    <div key={option} className="rounded-lg border border-surface-border p-3">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-sm font-semibold text-content-main">{option}</span>
+                        <span className="text-xs font-bold tabular-nums text-brand-primary">{npp.toFixed(4)} NPP</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-surface-bg overflow-hidden">
+                        <div className="h-full rounded-full bg-brand-accent transition-all duration-500" style={{ width: `${percent}%` }} />
+                      </div>
+                      <div className="text-[11px] text-content-muted mt-1">{percent.toFixed(1)}% dari NPP peserta hadir</div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-content-muted">Menunggu suara pertama masuk.</p>
+            )}
+          </>
+        ) : (
+          <div className="rounded-lg bg-surface-bg border border-surface-border p-4 text-sm text-content-muted">
+            Belum ada pertanyaan voting yang berstatus Dibuka. Rekap akan muncul otomatis saat panitia membuka soal.
+          </div>
+        )}
       </div>
 
       {/* Shortcut Sesuai Peran (IA Section 6) */}

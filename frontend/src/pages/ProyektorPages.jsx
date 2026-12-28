@@ -34,24 +34,33 @@ export function ProyektorKehadiranSkeleton() {
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [refreshError, setRefreshError] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const res = await ApiService.get('getProjectorData', { sessionId, tenantId });
+        if (!active) return;
+        setData(res);
+        setLastUpdated(new Date());
+        setRefreshError(false);
+      } catch (e) {
+        console.error(e);
+        if (active) setRefreshError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
     setLoading(true);
-    loadProjectorData();
-    const interval = setInterval(loadProjectorData, 5000);
-    return () => clearInterval(interval);
+    refresh();
+    const interval = setInterval(refresh, 5000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, [sessionId, tenantId]);
-
-  const loadProjectorData = async () => {
-    try {
-      const res = await ApiService.get('getProjectorData', { sessionId, tenantId });
-      setData(res);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const quorum = data?.quorumPercent || 0;
   const threshold = data?.quorumThreshold || 50;
@@ -107,6 +116,11 @@ export function ProyektorKehadiranSkeleton() {
         </h1>
         <div className="text-[11px] text-content-dark-muted font-medium flex items-center justify-center gap-2">
           <span>Status Kehadiran & Kuorum Musyawarah</span>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-semibold ${refreshError ? 'bg-red-950 text-red-300' : 'bg-emerald-950 text-emerald-300'}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${refreshError ? 'bg-red-400' : 'bg-emerald-400 animate-pulse'}`} />
+            {refreshError ? 'Koneksi terganggu' : 'LIVE · 5 detik'}
+            {lastUpdated && !refreshError && <span className="font-normal text-content-dark-muted">· {lastUpdated.toLocaleTimeString('id-ID')}</span>}
+          </span>
           {loading && !data && <LoadingBanner text="Memuat data..." dark />}
         </div>
       </div>
@@ -356,6 +370,8 @@ export function ProyektorVotingSkeleton() {
 
   const [projectorData, setProjectorData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [refreshError, setRefreshError] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
 
   const votingUrl = useMemo(() => {
@@ -377,25 +393,32 @@ export function ProyektorVotingSkeleton() {
   }, [votingUrl]);
 
   useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const res = await ApiService.get('getProjectorData', {
+          sessionId,
+          tenantId: currentTenant?.id || 't-cw1'
+        });
+        if (!active) return;
+        setProjectorData(res);
+        setLastUpdated(new Date());
+        setRefreshError(false);
+      } catch (e) {
+        console.error(e);
+        if (active) setRefreshError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
     setLoading(true);
-    loadData();
-    const interval = setInterval(loadData, 3000);
-    return () => clearInterval(interval);
-  }, [sessionId]);
-
-  const loadData = async () => {
-    try {
-      const res = await ApiService.get('getProjectorData', {
-        sessionId,
-        tenantId: currentTenant?.id || 't-cw1'
-      });
-      setProjectorData(res);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+    refresh();
+    const interval = setInterval(refresh, 3000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [sessionId, currentTenant?.id]);
 
   const activeQuestion = projectorData?.activeQuestion;
   const voteResults = projectorData?.activeVoteResults;
@@ -446,6 +469,11 @@ export function ProyektorVotingSkeleton() {
         </h1>
         <p className="text-xs text-content-dark-muted flex items-center justify-center gap-2">
           <span>{activeQuestion ? 'Silakan berikan suara Anda melalui HP di tautan publik' : 'Panitia akan membuka soal setelah pembacaan agenda selesai'}</span>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-semibold ${refreshError ? 'bg-red-950 text-red-300' : 'bg-emerald-950 text-emerald-300'}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${refreshError ? 'bg-red-400' : 'bg-emerald-400 animate-pulse'}`} />
+            {refreshError ? 'Koneksi terganggu' : 'LIVE · 3 detik'}
+            {lastUpdated && !refreshError && <span className="font-normal text-content-dark-muted">· {lastUpdated.toLocaleTimeString('id-ID')}</span>}
+          </span>
           {loading && !projectorData && <LoadingBanner text="Memuat data..." dark />}
         </p>
       </div>
