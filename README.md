@@ -131,7 +131,7 @@ git config --global alias.gp '!git add -A && git commit -m "Update project" && g
 
 manual
 git add -A
-git commit -m "Update Dashbaord dan Projector"
+git commit -m "Update"
 git push -u origin main
 
 git branch -M main
