@@ -911,7 +911,7 @@ export function UndanganQRSkeleton({ params }) {
         `*${nama}*\n\n` +
         `Unit: *${unit}*\n` +
         `Bobot NPP: *${npp}*\n\n` +
-        `Pengurus ${tenantName} dengan hormat mengundang Bapak/Ibu untuk hadir pada Sidang ${sessionName} yang akan diselenggarakan pada:\n\n` +
+        `Pengurus ${tenantName} dengan hormat mengundang Bapak/Ibu untuk hadir pada Sidang *${sessionName}* yang akan diselenggarakan pada:\n\n` +
         `🗓 Tanggal: ${tanggal}\n` +
         `⏰ Waktu: ${waktu}\n` +
         `📍 Lokasi: ${lokasi}\n` +
