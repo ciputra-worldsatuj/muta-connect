@@ -53,7 +53,7 @@ export function DaftarSidangSkeleton() {
   return (
     <SkeletonPage
       screenId="S-07"
-      title="Daftar Sidang (MUTA / RUTA)"
+      title="Daftar Sidang"
       subtitle={`Kelola musyawarah tahunan dan rapat umum luar biasa pada ${currentTenant?.name || 'PPPSRS'}`}
       roles={['admin', 'panitia']}
     >
@@ -864,22 +864,62 @@ export function UndanganQRSkeleton({ params }) {
     }
   };
 
-  // Salin Text Draft WhatsApp per Undangan Anggota
-  const handleCopyDraftWA = (inv) => {
-    const votingLink = `${window.location.origin}${window.location.pathname}#/vote/${targetSession?.kode_publik || 'CW2026'}`;
-    const text = `*UNDANGAN RESMI ${sessionTitle.toUpperCase()}*\n\n` +
-      `Kepada Yth. Bapak/Ibu *${inv.nama_pemilik}*\n` +
-      `Unit: *${inv.no_unit}* | Bobot NPP: *${parseFloat(inv.npp).toFixed(4)}%*\n\n` +
-      `Pengurus ${currentTenant?.name || 'PPPSRS'} mengundang kehadiran Anda pada sidang *${sessionTitle}* yang diselenggarakan pada:\n` +
-      `🗓 Tanggal: ${targetSession?.hari_tanggal || targetSession?.tanggal || '25 Juli 2026'}\n` +
-      `📍 Lokasi: ${targetSession?.lokasi || 'Function Room Artpreneur Lt. 13, Ciputra World 1 Jakarta'}\n` +
-      `🔑 PIN / Kode Undangan QR (4 Digit): *${inv.uid_qr}*\n\n` +
-      `Tautan Bilik Suara: ${votingLink}\n\n` +
-      `Tunjukkan pesan ini di meja registrasi atau masukkan PIN 4 digit di bilik suara.\n*Panitia MUTA Connect*`;
+  // Salin teks undangan resmi dan QR Code sebagai satu item clipboard.
+  // QR Code berisi PIN/UID 4 digit milik undangan yang dipilih.
+  const handleCopyDraftWA = async (inv) => {
+    const units = 'OFT1.B301, OFT1.B302, OFT1.B303, OFT1.B201, OFT1.B202, OFT1.B101, OFT1.0201, OFT1.0202, OFT1.0301, OFT1.0302, OFT1.0303, OFT1.0401, OFT1.0402, OFT1.0501, OFT1.0601, OFT1.0701, OFT1.0805, OFT1.0901, OFT1.0902, OFT1.1001, OFT1.1002, OFT1.1003, OFT1.1004, OFT1.1005, OFT1.2005, OFT1.2101, OFT1.2102, OFT1.2103, OFT1.2104, OFT1.2105, OFT1.2106, OFT1.2201, OFT1.2202, OFT1.2203, OFT1.2204, OFT1.2205, OFT1.2206, OFT1.2401, OFT1.2402, OFT1.2403, OFT1.2404, OFT1.2405, OFT1.2406, OFT1.2501, OFT1.2502, OFT1.2503, OFT1.2504, OFT1.2505, OFT1.2506, OFT1.2601, OFT1.2602, OFT1.2603, OFT1.2604, OFT1.2605, OFT1.2606, OFT1.2701, OFT1.2702, OFT1.2703, OFT1.2704, OFT1.2705, OFT1.2706, OFT1.2801, OFT1.2802, OFT1.2803, OFT1.2804, OFT1.2805, OFT1.2806, OFT1.2901, OFT1.2902, OFT1.2903, OFT1.2904, OFT1.2905, OFT1.2906, OFT1.3001, OFT1.3002, OFT1.3003, OFT1.3004, OFT1.3005, OFT1.3006, OFT1.3101, OFT1.3102, OFT1.3103, OFT1.3104, OFT1.3105, OFT1.3106, OFT1.3201, OFT1.3202, OFT1.3203, OFT1.3204, OFT1.3205, OFT1.3206, OFT1.3301, OFT1.3302, OFT1.3303, OFT1.3304, OFT1.3305, OFT1.3306, OFT1.3401, OFT1.3402, OFT1.3403, OFT1.3404, OFT1.3405, OFT1.3406, OFT1.3501, OFT1.3502, OFT1.3503, OFT1.3504, OFT1.3505, OFT1.3506, OFT1.3601, OFT1.3602, OFT1.3603, OFT1.3604, OFT1.3605, OFT1.3606, OFT1.3701, OFT1.3702, OFT1.3703, OFT1.3704, OFT1.3705, OFT1.3706, OFT1.3801, OFT1.3802, OFT1.3803, OFT1.3804, OFT1.3805, OFT1.3806, OFT1.3901, OFT1.3902, OFT1.3903, OFT1.3904, OFT1.39MEZZ';
+    const pin = String(inv.uid_qr || '').trim();
 
-    navigator.clipboard.writeText(text);
-    setCopiedId({ id: inv.id, type: 'wa' });
-    setTimeout(() => setCopiedId(null), 2000);
+    if (!/^\d{4}$/.test(pin)) {
+      alert('PIN / UID QR harus berupa 4 digit angka. Silakan konversi UID terlebih dahulu.');
+      return;
+    }
+
+    const text =
+      `*UNDANGAN RESMI MUALB PPPSRSKC CIPUTRA WORLD 1 JAKARTA*\n\n` +
+      `Yth. Bapak/Ibu Penanggung Jawab\t\n` +
+      `*PT CIPUTRA ADIGRAHA*\n\n` +
+      `Unit: *${units}*\n` +
+      `Bobot NPP: *7064823832.0000%*\n\n` +
+      `Pengurus PPPSRSKC Ciputra World 1 Jakarta dengan hormat mengundang Bapak/Ibu untuk hadir pada Sidang *MUALB PPPSRS CW1J* yang akan diselenggarakan pada:\n\n` +
+      `🗓 Tanggal: Sabtu, 25 Juli 2026\n` +
+      `⏰ Waktu: 09.00 WIB – Selesai\n` +
+      `📍 Lokasi: Function Room Artpreneur Lt. 13, Gedung Podium Ciputra World 1 Jakarta\n` +
+      `🔑 Kode Undangan: *${pin}*\n\n` +
+      `Mohon tunjukkan pesan ini kepada petugas di meja registrasi. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.\n\n` +
+      `Hormat kami,\n` +
+      `Pengurus PPPSRSKC Ciputra World 1 Jakarta`;
+
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+        throw new Error('Browser ini tidak mendukung penyalinan teks dan gambar sekaligus. Gunakan Chrome atau Edge terbaru melalui HTTPS.');
+      }
+
+      const qrDataUrl = await QRCode.toDataURL(pin, {
+        width: 400,
+        margin: 2,
+        errorCorrectionLevel: 'H'
+      });
+      const qrResponse = await fetch(qrDataUrl);
+      const qrBlob = await qrResponse.blob();
+      const textBlob = new Blob([text], { type: 'text/plain' });
+
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'image/png': qrBlob,
+          'text/plain': textBlob
+        })
+      ]);
+
+      setCopiedId({ id: inv.id, type: 'wa' });
+      setTimeout(() => setCopiedId(null), 2500);
+    } catch (err) {
+      console.error('Gagal menyalin draft WhatsApp beserta QR:', err);
+      alert(
+        'Draft WA dan QR Code belum berhasil disalin. Pastikan halaman dibuka melalui HTTPS dan izinkan akses clipboard pada browser. ' +
+        (err?.message || '')
+      );
+    }
   };
 
   // Salin Text Draft Email per Undangan Anggota (Template Resmi MUA)
