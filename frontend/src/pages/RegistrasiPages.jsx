@@ -317,6 +317,7 @@ export function CheckInManualSkeleton() {
   const [attendances, setAttendances] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+const [expandedUnitRows, setExpandedUnitRows] = useState({});
 
   // Dialog Pembatalan Check-in
   const [cancelDialog, setCancelDialog] = useState(null);
@@ -485,7 +486,53 @@ export function CheckInManualSkeleton() {
       alert('Gagal batalkan kuasa: ' + err.message);
     }
   };
+const renderUnitList = (rowId, unitValue) => {
+  const unitList = String(unitValue || '')
+    .split(/[,;\n]+/)
+    .map(unit => unit.trim())
+    .filter(Boolean);
 
+  if (unitList.length === 0) return '-';
+
+  const totalUnitCount = unitList.length;
+  const isExpanded = Boolean(expandedUnitRows[rowId]);
+
+  const displayedUnits = isExpanded
+    ? unitList
+    : unitList.slice(0, 2);
+
+  return (
+    <div className="flex flex-col items-start gap-1 min-w-[150px]">
+      <div className="font-bold text-brand-primary break-words">
+        {displayedUnits.join(', ')}
+        {!isExpanded && totalUnitCount > 2 && ', ...'}
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-brand-primary text-[10px] font-bold border border-blue-100">
+          {totalUnitCount} Unit
+        </span>
+
+        {totalUnitCount > 2 && (
+          <button
+            type="button"
+            onClick={() => {
+              setExpandedUnitRows(prev => ({
+                ...prev,
+                [rowId]: !prev[rowId]
+              }));
+            }}
+            className="text-[10px] font-bold text-brand-accent hover:text-brand-primary hover:underline transition-colors"
+          >
+            {isExpanded
+              ? 'Tutup'
+              : `+${totalUnitCount - 2} more`}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
   const filteredMembers = members.filter(m =>
     (m.no_unit || '').toLowerCase().includes(search.toLowerCase()) ||
     (m.nama_pemilik || '').toLowerCase().includes(search.toLowerCase()) ||
@@ -548,7 +595,10 @@ export function CheckInManualSkeleton() {
 
                   return (
                     <tr key={m.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-4 py-3 font-bold text-brand-primary">{m.no_unit}</td>
+                      <td className="px-4 py-3 align-top">
+  {renderUnitList(m.id, m.no_unit)}
+</td>
+
                       <td className="px-4 py-3">
                         <div className="font-medium text-content-main">{m.nama_pemilik}</div>
                         {m.penanggung_jawab && m.penanggung_jawab !== m.nama_pemilik && (
@@ -821,3 +871,4 @@ export function CheckInManualSkeleton() {
     </SkeletonPage>
   );
 }
+
